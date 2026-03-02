@@ -1,0 +1,64 @@
+quarkus:
+  datasource:
+    db-kind: postgresql
+    username: ${POSTGRES_USER:risk_user}
+    password: ${POSTGRES_PASSWORD:risk_pass}
+    jdbc:
+      url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:risk_db}
+    reactive:
+      url: postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:risk_db}
+  
+  hibernate-orm:
+    database:
+      generation: none
+    log:
+      sql: true
+  
+  flyway:
+    migrate-at-start: true
+    baseline-on-migrate: true
+
+  http:
+    port: ${QUARKUS_HTTP_PORT:8082}
+  
+  log:
+    level: INFO
+    category:
+      "com.company.risk":
+        level: DEBUG
+      "org.flywaydb":
+        level: DEBUG
+  
+  # OpenTelemetry
+  application:
+    name: risk-concentration
+  
+  otel:
+    exporter:
+      otlp:
+        endpoint: http://localhost:4317
+        traces:
+          endpoint: http://localhost:4317
+        metrics:
+          endpoint: http://localhost:4317
+    traces:
+      sampler:
+        probability: 1.0
+      exporter:
+        otlp:
+          enabled: true
+    metrics:
+      exporter:
+        otlp:
+          enabled: true
+    logs:
+      exporter:
+        otlp:
+          enabled: true
+    sdk:
+      disabled: false
+    resource:
+      attributes:
+        service.name: risk-concentration
+        service.version: 1.0.0
+        deployment.environment: development
